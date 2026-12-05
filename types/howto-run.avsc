@@ -1,0 +1,141 @@
+{
+  "type": "record",
+  "name": "haiccing.basePackageHowto.howtoRun",
+  "doc": "A how-to's run or step, as the runner keeps it: attached to howto/run's and howto/step's answer (their words say passed or not for people), read back from the runner's request log by howto/step (where stepping is) and howto/report (a series' blocks)",
+  "fields": [
+    {
+      "name": "howto",
+      "type": "string",
+      "doc": "the how-to's key, <org>/<package>/<name>: howto/step and howto/report find a how-to's records by it"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "doc": "run or step: howto/step starts again at the first after a run; howto/report takes a run, or the steps since a first step"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "doc": "the step run, 1 the first; 0 for a run: howto/step finds the next by it, howto/report a series' first"
+    },
+    {
+      "name": "of",
+      "type": "int",
+      "doc": "how many steps the how-to has: howto/step says when all are done; howto/report how many ran of them"
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "doc": "every block passed: howto/step refuses the next after one that did not"
+    },
+    {
+      "name": "blocks",
+      "doc": "what ran, in order, the scene's block first where it ran: howto/report's sections",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "haiccing.basePackageHowto.howtoRunBlock",
+          "doc": "a block of the script: its scene, or a step",
+          "fields": [
+            {
+              "name": "title",
+              "type": "string",
+              "doc": "its title, as the script says it: howto/report's section heading"
+            },
+            {
+              "name": "scene",
+              "type": "boolean",
+              "doc": "the scene's block, not a step: howto/report heads it so and counts the steps without it"
+            },
+            {
+              "name": "ok",
+              "type": "boolean",
+              "doc": "every line ran and passed: howto/report says it"
+            },
+            {
+              "name": "lines",
+              "doc": "its lines as they ran, the first that failed the last: howto/report lists them",
+              "type": {
+                "type": "array",
+                "items": {
+                  "type": "record",
+                  "name": "haiccing.basePackageHowto.howtoRunLine",
+                  "doc": "a line of the script, run",
+                  "fields": [
+                    {
+                      "name": "n",
+                      "type": "int",
+                      "doc": "its line number in the script: said with a line that did not pass"
+                    },
+                    {
+                      "name": "line",
+                      "type": "string",
+                      "doc": "the line as written: howto/report shows it"
+                    },
+                    {
+                      "name": "offsets",
+                      "type": {
+                        "type": "array",
+                        "items": "long"
+                      },
+                      "doc": "the offsets of the requests it made, in the runner's request log, the line's first, a continuation's after: each request's record found by it"
+                    },
+                    {
+                      "name": "answer",
+                      "type": "string",
+                      "doc": "its answer whole, what the haicc command prints, or error: <message>: howto/report shows it"
+                    },
+                    {
+                      "name": "ms",
+                      "type": "long",
+                      "doc": "how long it took, in milliseconds, timed by the runner: howto/report says it"
+                    },
+                    {
+                      "name": "ok",
+                      "type": "boolean",
+                      "doc": "it passed, every check and no failure but one expected: howto/report says it"
+                    },
+                    {
+                      "name": "checks",
+                      "doc": "each expect checked against the answer: howto/report lists them",
+                      "type": {
+                        "type": "array",
+                        "items": {
+                          "type": "record",
+                          "name": "haiccing.basePackageHowto.howtoRunCheck",
+                          "doc": "an expect, checked",
+                          "fields": [
+                            {
+                              "name": "expect",
+                              "type": "string",
+                              "doc": "the fragment the script expects in the answer"
+                            },
+                            {
+                              "name": "ok",
+                              "type": "boolean",
+                              "doc": "found in it"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "name": "failed",
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "default": null,
+                      "doc": "its error when its request failed and no expect said so; none otherwise: howto/report says it"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

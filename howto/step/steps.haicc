@@ -1,20 +1,24 @@
-# scene: a how-to's boot, the runner, inside the one this runs in (its unique URI its own, local/runner)
+# scene: a runner inside this scene, its own scene below it (runner-scene: a unique URI of its own)
 . boot/deploy runner haiccing/base-package-howto
-# expect: "deployed":"runner"
-# step: the first step: the scene thrown away and prepared, its lines answered
-runner howto/step . haiccing/base-package-crud/query
-# expect: "step":1,"of":6
-# expect: "ok":true
+# expect: Deployed runner as local/runner
+# step: the first step: the scene deployed fresh, its lines answered
+runner howto/step . haiccing/base-package-runtime/own-install
+# expect: haiccing/base-package-runtime/own-install: step 1 of 5
+# expect: passed
 # step: the next, the scene as the first left it
-runner howto/step . haiccing/base-package-crud/query
-# expect: "step":2
-# expect: swarms/swarm-2
+runner howto/step . haiccing/base-package-runtime/own-install
+# expect: step 2 of 5
+# expect: local/rt at rt
 # step: what was done so far, from the request log, as a page
-runner howto/report . haiccing/base-package-crud/query md
-# expect: # haiccing/base-package-crud/query
-# expect: Not passed: 2 of 6 steps, stepped
-# step: the scene thrown away: stepping starts again at the first
+runner howto/report . haiccing/base-package-runtime/own-install md
+# expect: # haiccing/base-package-runtime/own-install
+# expect: Not passed: 2 of 5 steps, stepped
+# step: the scene thrown away, deepest first: stepping starts again at the first
 runner howto/reset .
-# expect: "removed":["swarms"]
-runner howto/step . haiccing/base-package-crud/query
-# expect: "step":1
+# expect: runner-scene/rt, runner-scene torn down
+runner howto/step . haiccing/base-package-runtime/own-install
+# expect: step 1 of 5
+# step: the runner torn down, its scene with it first
+runner howto/reset .
+. boot/teardown runner
+# expect: Torn down runner

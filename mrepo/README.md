@@ -1,23 +1,28 @@
 # mrepo/
 
-A how-to's boot: the list of the packages it is made of, its service and its hooks.
+The runner's mrepo, and each scene's: its list, its service, its hooks, its runtime config.
 
-- **Its packages** (`packages/.layer.json`): the boot mrepo's, the
-  service protocol, and this package last, the runner; every package in
-  the install's store documented beyond it (`documents: store`), each
-  how-to's page with its steps.
-- **A service**, commissioned into service by its deploy: what a
-  how-to's lines deploy and make (`boot`, `crud`) behind its door.
-- **Its main, the scene**: what the steps make and deploy; `howto/reset`
-  empties it.
+- **Its packages** (`packages/.layer.json`): the runtime package's
+  ring, boot, haicc and crud, this package last. Its list documented
+  alone, no `documents` (the pages with their steps are the docs
+  mrepo's).
+- **A service**, commissioned into service by its deploy: `boot` and
+  `crud` behind its door, what a how-to's lines deploy and read.
+- **A scene is a child from this same list**, `<runner>-scene`, below
+  the runner's mrepo; a how-to's `.`.
 
 ## Runtime config
 
-- `boot`: `haicc`, `haici`, `help`, `howto`, `info`, `runtime` and
-  `service` activated, each time its runtime starts.
+- `boot`: `haicc`, `haici`, `help`, `howto`, `info`, `runtime` and `service`
+  activated, each time its runtime starts.
 - `commission`: its service initialised and started, at its deploy (and
   again at a restart, idempotent).
-- `initialise`: its info built, from its packages and the store's.
-- `start`, `stop`: `boot` and `crud` activated, deactivated: the
-  commands a how-to's lines are made of.
+- `initialise`: its info built, from its packages.
+- `start`, `stop`: `boot` and `crud` activated, deactivated.
 - `shutdown`: its info's build removed.
+- As the runtime package's: the service state's first record,
+  `runtime/service-state/first.json`, `booted`; the link to the schema
+  registry, `avro/registry/link/first.json`, and its links' index,
+  `links/first.json`, each a laid record (the `howto-run` type requested
+  of the registry by that link). Laid only when this package is the
+  one deployed.

@@ -1,6 +1,6 @@
 {
   "name": "base-package-howto",
-  "description": "Package: the howto protocol, a how-to's steps run where it is installed, each an ordinary request, what each answers checked; an mrepo of its own, a how-to's boot.",
+  "description": "Package: the howto protocol, a how-to's steps run in a scene of its own, each an ordinary request, what each answers checked; an mrepo of its own, the runner's, and its scenes'.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -8,7 +8,11 @@
   "modules": [
     "pear-full-square/mrepo-base-howto",
     "pear-full-square/mrepo-base-info",
+    "pear-full-square/mycelium-avro",
     "pear-full-square/pkgm-base-check"
+  ],
+  "principal": [
+    "pear-full-square/mrepo-base-howto"
   ],
   "template": {
     "repository": "haiccing/base-docs-package",

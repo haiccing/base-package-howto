@@ -1,55 +1,15 @@
 // The package's protocol as it is mounted: its protocol.js, what a runtime
 // loads through the dispatcher's /protocol entry (imported here directly:
 // this test is itself run by the dispatcher), its config value by value,
-// and each action run on a minimal execution: an mrepo's folder with a
-// package's bundle in it, its inbox a function that answers each command,
-// its request log what it answered. No mrepo is built. Every action the
-// config names must be run here: the last test fails when one was left
-// out.
+// and each action run on a minimal execution (execution.js: a model of the
+// install, the sources a folder, the request log stood in). No mrepo is
+// built. Every action the config names must be run here: the last test
+// fails when one was left out.
 import test from '../../modules/node_modules/brittle/index.js'
-import Bundle from '../../modules/node_modules/bare-bundle/index.js'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from '../../modules/node_modules/bare-fs/index.js'
-import { join } from '../../modules/node_modules/bare-path/index.js'
-import { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import * as mounted from '../../protocol.js'
+import { execution, KEY } from './execution.js'
 
-const KEY = 'haiccing/base-package-demo/demo'
-const SCRIPT = '# step: made\n. crud/create swarms\n# expect: "created"\n# step: read\n. crud/read swarms\n# expect: "children":[]\n'
-// An execution as an action sees it: the runtime's view (its folder, its
-// own inbox: submit gives a request its offset, answer its completed
-// form), its request log (request/done, flat here: no structure declared,
-// a record a file by its offset's name); waiting runs the job at once.
-function execution () {
-  const dir = mkdtempSync(join(tmpdir(), 'howto-mounted-'))
-  mkdirSync(join(dir, 'packages', 'haiccing'), { recursive: true })
-  const b = new Bundle()
-  b.write('/howto/demo/steps.haicc', SCRIPT)
-  writeFileSync(join(dir, 'packages', 'haiccing', 'base-package-demo.bundle'), b.toBuffer())
-  const done = new Map()
-  const answered = new Map()
-  let clock = 1764000000000
-  const keep = (offset, form) => done.set(`/request/done/${String(offset).padStart(13, '0')}.json`, Buffer.from(JSON.stringify({ offset, value: { offset, value: form } })))
-  const submit = async core => {
-    const offset = clock++
-    const c = core.value.join(' ')
-    const form = { command: core.value, output: c === 'crud/read .' || c === 'crud/read swarms' ? [{ children: [] }] : { outcome: 'created' } }
-    keep(offset, form)
-    answered.set(offset, form)
-    return offset
-  }
-  return {
-    dir,
-    keep: form => keep(clock++, form),
-    runtime: { dir, uri: 'local/howtos', submit, answer: async o => answered.get(o) ?? null, protocols: mounted.protocols },
-    wait: job => job(),
-    put: () => { throw new Error('written') },
-    remove: () => { throw new Error('written') },
-    select: async p => (p === '/request/done/*' ? [...done.keys()].map(k => [k, { type: 'blob' }]) : []),
-    read: async p => { if (!done.has(p)) throw new Error(`not a file: ${p}`); return done.get(p) },
-    find: async p => done.get(p) ?? null,
-    log: function (level, event, data = {}) { (this.entries ??= []).push({ level, event, ...data }) }
-  }
-}
+const RUN = 'haiccing/base-package-howto/howto-run'
 const ran = new Set()
 // an action that wrote into the execution's log as it ran: every one must
 const logged = new Set()
@@ -57,11 +17,13 @@ const act = async (name, exec, args) => {
   ran.add(name)
   const before = exec.entries?.length ?? 0
   try {
-    const output = await mounted.actions.howto[name](exec, { protocol: 'howto', action: name, uri: ['main', '.'], args })
-    exec.keep({ protocol: 'howto', action: name, args, output })
-    return output
+    const out = await mounted.actions.howto[name](exec, { protocol: 'howto', action: name, uri: ['main', '.'], args })
+    const said = typeof out === 'string' ? { message: out, attachments: [] } : out
+    exec.record(name, args, said)
+    return said
   } finally { if ((exec.entries?.length ?? 0) > before) logged.add(name) }
 }
+const resultOf = said => said.attachments.find(a => a.type === RUN)?.value
 
 test('loaded as a runtime loads it: one protocol, howto, its config and its actions', (t) => {
   t.alike(Object.keys(mounted.protocols), ['howto'], 'the package provides the howto protocol, and no other')
@@ -77,7 +39,7 @@ test('its config, value by value', (t) => {
   t.is(cfg.default, 'run', 'its default action: howto alone is howto/run')
   t.alike(Object.keys(cfg.actions), ['run', 'step', 'report', 'reset'])
   for (const a of Object.keys(cfg.actions)) {
-    t.alike(cfg.actions[a].uris, ['.'], `${a}: at the mrepo itself, the scene`)
+    t.alike(cfg.actions[a].uris, ['.'], `${a}: at the runner's mrepo itself`)
     t.ok(cfg.actions[a].description, `${a}: its description`)
     t.absent('states' in cfg.actions[a] || 'target' in cfg.actions[a], `${a}: no states, no target`)
   }
@@ -91,15 +53,18 @@ test('run, step, report, reset: each on a minimal execution, nothing written by 
   const exec = execution()
   try {
     const r = await act('run', exec, [KEY])
-    t.alike([r.howto, r.passed, r.steps, r.ran], [KEY, true, 2, 2], 'run: through, passed')
+    t.is(r.message, `${KEY}: passed, 2 steps.`, 'run: through, passed, in words')
+    t.alike([resultOf(r).kind, resultOf(r).of, resultOf(r).ok], ['run', 2, true], 'its result attached, howto-run')
+    t.alike([...exec.deployed.keys()], ['howtos-scene', 'howtos-scene/host', 'howtos-scene/host/peer-1'], 'its scene a child below the runner, <runner>-scene; what its lines deployed below it')
     const s = await act('step', exec, [KEY])
-    t.alike([s.step, s.of, s.ok, s.next], [1, 2, true, 2], 'step: after a run, the first again')
+    t.alike([resultOf(s).step, resultOf(s).ok], [1, true], 'step: after a run, the first again, the scene fresh')
     const p = await act('report', exec, [KEY, 'md'])
-    t.ok(p.markdown.includes(`# ${KEY}`), 'report: the steps done since, as a page')
+    t.ok(p.message.startsWith(`# ${KEY}`), 'report: the steps done since, as a page')
     const x = await act('reset', exec, [])
-    t.is(x.reset, true, 'reset: the scene thrown away')
+    t.ok(x.message.startsWith('The scene thrown away: howtos-scene/host, howtos-scene torn down'), 'reset: the scene the step left thrown away, deepest first')
+    t.alike([...exec.deployed.keys()], [], 'nothing of it left')
     await t.exception(mounted.actions.howto.run(exec, { args: ['nope'] }), /not a how-to: nope/, 'a key that is none: refused')
-  } finally { rmSync(exec.dir, { recursive: true, force: true }) }
+  } finally { exec.close() }
 })
 
 test('nothing forgotten: every action configured run here, each writing into the request\'s log', (t) => {

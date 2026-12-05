@@ -1,6 +1,6 @@
 # test/
 
-The howto package's tests: one of its own, `mounted`, and the generic ones, a folder each.
+The howto package's tests: two of its own, `mounted` and `types`, and the generic ones, a folder each.
 
 The generic ones come with the template: `info`, `code`, `mrepo`,
 `package`, `modules`, `info-in-situ`, `mrepo-in-situ`.
@@ -8,6 +8,7 @@ The generic ones come with the template: `info`, `code`, `mrepo`,
 ## Links
 
 - [mounted](mounted/)
+- [types](types/)
 - [info](info/)
 - [code](code/)
 - [mrepo](mrepo/)
@@ -20,6 +21,6 @@ The generic ones come with the template: `info`, `code`, `mrepo`,
 
 | set | tests |
 |---|---|
-| `validate` | `mounted`, `info`, `code`, `mrepo`, `package` |
-| `validate-in-situ` | `info-in-situ`, `mrepo-in-situ`: run in a running mrepo with `runtime run` |
-| `full` | `mounted`, `info`, `code`, `mrepo`, `package`, `modules` |
+| `validate` | `mounted`, `types`, `info`, `code`, `mrepo`, `package` |
+| `validate-in-situ` | `types`, `info-in-situ`, `mrepo-in-situ`: run in a running mrepo with `runtime run` |
+| `full` | `mounted`, `types`, `info`, `code`, `mrepo`, `package`, `modules` |
